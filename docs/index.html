@@ -16,9 +16,9 @@
     <meta name="theme-color" content="#2448ed" />
     <link rel="canonical" href="https://rhornedo.github.io/wattwise/" />
     <link rel="icon" href="mark.svg?v=57853bdd6a3a" />
-    <link rel="stylesheet" href="planner.css?v=64553cc09262" />
+    <link rel="stylesheet" href="planner.css?v=fb91f0ff14f8" />
     <script defer src="areas.js?v=ff6622b972ce"></script>
-    <script defer src="planner.js?v=ed09f4ea4739"></script>
+    <script defer src="planner.js?v=dc3295a7e4e0"></script>
   </head>
   <body>
     <a class="skip" href="#compare">Skip to results</a>
@@ -43,8 +43,8 @@
           <div class="headline">
             <h1>Compare electricity plans</h1>
             <p>
-              See what your power costs on each Ontario plan, and how much you’d need to move
-              overnight to come out ahead.
+              Which Ontario plan costs less for your home? Enter the first 3 characters of your
+              postal code or try M5V in Toronto. No file needed.
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@
       <div class="wrap panel">
         <section class="controls card" aria-label="Set your household details">
           <form id="area-form">
-            <label for="area">Postal code prefix</label>
+            <label for="area">Postal code · first 3</label>
             <div class="field">
               <svg viewBox="0 0 24 24">
                 <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z" />
@@ -79,7 +79,7 @@
             <b>Data source</b><button id="forget" class="outline">Clear my file</button>
           </div>
           <div id="scale-field">
-            <label for="scale">Average kWh / month</label>
+            <label for="scale">Monthly kWh (optional)</label>
             <div class="field">
               <input
                 type="number"
@@ -107,11 +107,7 @@
             </select>
           </label>
           <div class="uploadArea">
-            <span class="or">or</span
-            ><button id="import" class="primary">
-              <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" /></svg>Use my
-              meter data
-            </button>
+            <button id="compareNow" class="primary">Compare plans ↓</button>
           </div>
         </section>
         <div role="alert" id="err" hidden></div>
@@ -121,7 +117,10 @@
           ><button id="auditBtn" class="text">Check data</button>
         </div>
         <div id="warning" hidden></div>
-        <section id="compare" class="mainGrid">
+        <div class="fileOption">
+          <button id="import" class="text">Import a meter file (optional)</button>
+        </div>
+        <section id="compare" class="mainGrid" tabindex="-1">
           <article class="card summary">
             <div class="flex">
               <h2>Plan comparison</h2>

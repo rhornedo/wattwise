@@ -746,10 +746,12 @@
       el.hidden = !ready;
     }
     input("current").disabled = !ready;
+    input("compareNow").disabled = !ready;
   }
   function load(p) {
     displayResults(true);
     text("exportText", "");
+    const retainUsage = p.source === "area" && profile?.source === "area" && input("scale").validity.valid;
     profile = p;
     notice("err");
     const file = p.source === "file";
@@ -757,7 +759,7 @@
     $("scale-field").hidden = file;
     $("meter-field").hidden = !file;
     document.querySelector(".controls").classList.toggle("fileLoaded", file);
-    input("scale").value = "";
+    if (!retainUsage) input("scale").value = "";
     input("area").value = area;
     input("meter").value = "";
     reset(false);
@@ -914,6 +916,10 @@
       );
       return;
     }
+    if (!input("scale").validity.valid) {
+      notice("err", "Enter 1 to 20,000 kWh or clear the field, then compare plans.");
+      return;
+    }
     if (code !== area) {
       area = code;
       load(areaProfile(code, areas[code]));
@@ -925,8 +931,18 @@
   };
   $("area-form").onsubmit = (event) => {
     event.preventDefault();
-    selectArea();
+    compareNow();
   };
+  function compareNow() {
+    if (profile.source === "area") selectArea();
+    if (!$("err").hidden) {
+      input(input("scale").validity.valid ? "area" : "scale").focus();
+      return;
+    }
+    $("compare").focus({ preventScroll: true });
+    jump("compare");
+  }
+  $("compareNow").onclick = compareNow;
   function scale() {
     if (!input("scale").validity.valid) {
       notice(
