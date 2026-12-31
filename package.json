@@ -1,0 +1,15 @@
+{
+  "name": "wattwise-ontario",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=docs/planner.js && node scripts/assets.mjs",
+    "test": "pnpm run build && node --test tests/*.test.mjs model.test.cjs",
+    "preview": "python3 -m http.server 4322 --bind 127.0.0.1 --directory docs"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "^0.28.2",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,10 +1,10 @@
 @font-face {
   font-family: Grotesk;
-  src: url(heading.woff2);
+  src: url(../heading.woff2);
 }
 @font-face {
   font-family: Plex;
-  src: url(body.woff2);
+  src: url(../body.woff2);
 }
 * {
   box-sizing: border-box;

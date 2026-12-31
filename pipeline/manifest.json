@@ -1,0 +1,76 @@
+{
+  "reports": {
+    "202509": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202509_v1.zip",
+      "sha256": "0eff690dde88abc6893394d704826565056e71efa984b7c05af7edfcb42439d6",
+      "rows": 1449863
+    },
+    "202510": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202510_v1.zip",
+      "sha256": "701ec45d8853b3eade43cd894f3690ee3145c42fd606e5266dec5d0c00f2d1dc",
+      "rows": 1496728
+    },
+    "202511": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202511_v1.zip",
+      "sha256": "d642b3ee79eceabf1587eb9dadd317be85bd7c3eeaf36b462e909e88c49de3ff",
+      "rows": 1442905
+    },
+    "202512": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202512_v1.zip",
+      "sha256": "0521daf032c25633e90edc6d17838dd3b1f2d74abafa5d57ef3053cafd926fad",
+      "rows": 1490700
+    },
+    "202601": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202601_v1.zip",
+      "sha256": "362a0bb7aba87ba86123d94ba16fe48f176eb6bbc13e3ec094ac582b06061292",
+      "rows": 1471618
+    },
+    "202602": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202602_v1.zip",
+      "sha256": "61538bf5d0a474ef15115d82c30dcd0795851d33bdd20139fd0c3453c3d1444d",
+      "rows": 1431389
+    },
+    "202603": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202603_v1.zip",
+      "sha256": "2956b5979ad1d0c0ef21ce12ab5f88ee2e888821bffcebdd17965056eec9404a",
+      "rows": 1557911
+    },
+    "202604": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202604_v1.zip",
+      "sha256": "893e54c89912f52d83dcdab1cc0a391a721c058ccb328b6726314111787bda8c",
+      "rows": 1511618
+    },
+    "202605": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202605_v1.zip",
+      "sha256": "8c5d8ee382a8889eb5a091c42593a6f4a775de4f21cc454ee44b327c95040adb",
+      "rows": 1537341
+    },
+    "202606": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202606_v1.zip",
+      "sha256": "a00dfc02f02478d72cfdff62fd351eb325cea654a7349ea9ff6178bd04227c59",
+      "rows": 1492224
+    },
+    "202607": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202607_v1.zip",
+      "sha256": "d00a16d1d0ebfd07e2685fc227df87d65151fd7dc23eb548fec732e3c5681f43",
+      "rows": 1541128
+    },
+    "202608": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202608_v1.zip",
+      "sha256": "f275166454e5d88d8fe3cd3e3ba71aabe799e68271bd8767728983e76a7ff0f9",
+      "rows": 1551023
+    },
+    "202609": {
+      "url": "https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/PUB_HourlyConsumptionByFSA_202609_v1.zip",
+      "sha256": "ebfe3a3e5705e575ce908bb2fe131821ab51f0f19d5d314c298e674429077089",
+      "rows": 1501454
+    }
+  },
+  "sourceRows": 19475902,
+  "eligibleHours": 3417572,
+  "candidateAreas": 428,
+  "publishedAreas": 342,
+  "includedHours": 2995920,
+  "firstMonth": "2025-10",
+  "lastMonth": "2026-09"
+}

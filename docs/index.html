@@ -1,197 +1,410 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Wattwise · Energy project comparison</title>
+    <title>Wattwise Ontario · Compare electricity plans</title>
+    <meta
+      name="description"
+      content="Compare Ontario Time-of-Use, Tiered and Ultra-Low Overnight charges by postal area or your own meter data. See what changing your charging schedule would save."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'"
+    />
     <meta name="author" content="Ricardo Hornedo" />
+    <meta name="theme-color" content="#2448ed" />
     <link rel="canonical" href="https://rhornedo.github.io/wattwise/" />
-    <link rel="stylesheet" href="tool.css" />
+    <link rel="icon" href="mark.svg?v=57853bdd6a3a" />
+    <link rel="stylesheet" href="planner.css?v=64553cc09262" />
+    <script defer src="areas.js?v=ff6622b972ce"></script>
+    <script defer src="planner.js?v=ed09f4ea4739"></script>
   </head>
-  <body style="--tone: #006c65">
+  <body>
+    <a class="skip" href="#compare">Skip to results</a>
     <header>
-      <div class="bar">
-        <strong class="brand"
-          ><svg aria-hidden="true" width="36" height="36" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="8" fill="var(--tone)" />
-            <path d="M6 21 14 7h5l-8 14Zm9 0 6-10 3 5-3 5Z" fill="white" />
-            <circle cx="24" cy="23" r="3" fill="#ff7955" /></svg
-          >Wattwise</strong
-        ><span class="muted">Energy project comparison</span>
+      <div class="wrap top">
+        <a class="brand" href="./"
+          ><img src="mark.svg?v=57853bdd6a3a" width="34" height="34" alt="" />Wattwise</a
+        >
+        <span class="place">Ontario</span>
+        <nav>
+          <a href="#method" id="help">How it works</a
+          ><button id="export" class="outline">
+            <svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Export<span class="wide"> report</span>
+          </button>
+        </nav>
       </div>
     </header>
     <main>
-      <style>
-        .chart {
-          display: block;
-          width: 100%;
-          margin: 12px 0;
-        }
-        .legend {
-          display: inline-block;
-          padding: 0 9px;
-          color: white;
-          border-radius: 4px;
-          background: #00786a;
-        }
-        .orange {
-          background: #c7441f;
-        }
-        td {
-          min-width: 84px;
-        }
-        .bigger {
-          font: 600 1.65rem Grotesk;
-          letter-spacing: -0.04em;
-        }
-        .metric {
-          font-size: 1rem;
-          font-weight: 500;
-        }
-        .pair .row {
-          flex-wrap: nowrap;
-        }
-        .pair input {
-          padding-inline: 9px;
-        }
-        .flexend {
-          align-self: end;
-        }
-        #verdict {
-          font-size: clamp(1.8rem, 3vw, 3rem);
-        }
-        .row > * {
-          overflow-wrap: anywhere;
-        }
-      </style>
-      <section class="intro">
-        <h1>Which project pays off?</h1>
-        <p>
-          Compare the value of two ways to cut an electricity bill. Try
-          different prices and installation costs to see when the better choice
-          changes.
-        </p>
-      </section>
-      <div class="row">
-        <div class="actions">
-          <button id="demo">Building retrofit</button
-          ><button id="bauchi">Solar cooling in Bauchi</button>
-        </div>
-        <div class="actions">
-          <button id="load">Open scenario</button
-          ><input id="file" hidden type="file" accept=".json" /><button
-            id="download"
-          >
-            Save scenario
-          </button>
+      <div class="mast">
+        <div class="wrap skyline">
+          <div class="headline">
+            <h1>Compare electricity plans</h1>
+            <p>
+              See what your power costs on each Ontario plan, and how much you’d need to move
+              overnight to come out ahead.
+            </p>
+          </div>
         </div>
       </div>
-      <p id="example" class="muted sp"></p>
-      <div class="cols gap">
-        <div class="box">
-          <h2>Shared assumptions</h2>
-          <div class="fields" id="common">
-            <label>Currency<select id="currency"></select></label>
+      <div class="wrap panel">
+        <section class="controls card" aria-label="Set your household details">
+          <form id="area-form">
+            <label for="area">Postal code prefix</label>
+            <div class="field">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.7" />
+              </svg>
+              <input
+                id="area"
+                list="areas"
+                aria-label="First three characters of an Ontario postal code"
+                maxlength="3"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                value="M5V"
+                required
+              />
+              <datalist id="areas"></datalist>
+              <button aria-label="Apply postal prefix" title="Apply prefix">
+                <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+              </button>
+            </div>
+          </form>
+          <div id="meter-field" hidden>
+            <b>Data source</b><button id="forget" class="outline">Clear my file</button>
           </div>
-          <hr />
-          <div class="pair" id="options"></div>
-        </div>
-        <div>
-          <div id="error" class="warn" role="alert" hidden></div>
-          <div id="results">
-            <div class="box ink" aria-live="polite">
-              <p class="mini">Highest net present value</p>
-              <h2 id="verdict" class="large sp"></h2>
-              <p class="sp" id="difference"></p>
-            </div>
-            <div class="box">
-              <h2>Discounted cash flow</h2>
-              <p class="muted sp" id="subtitle"></p>
-              <svg
-                viewBox="0 0 430 228"
-                class="chart"
-                id="chart"
-                role="img"
-                aria-label="Cumulative discounted cash flows, by year"
-              ></svg>
-              <div class="pair" id="summary"></div>
-            </div>
-            <div class="box">
-              <h3>Where does it break even?</h3>
-              <p class="muted sp">
-                The first-year electricity price needed for each project to
-                cover all its costs over the study period.
-              </p>
-              <div id="threshold" class="sp"></div>
-            </div>
-          </div>
-          <details>
-            <summary>How the comparison works</summary>
-            <p>
-              Capital is paid now. Delay is the number of whole years before
-              operations begin. The first operating year receives the full
-              savings. After that, avoided kWh decline at the chosen annual
-              rate. Operating costs are flat after startup. Prices change every
-              year after year one, including during delays.
-            </p>
-            <p>
-              Each year-end cash flow is avoided kWh × price minus operating
-              cost. Discounted values divide that amount by (1 + rate) raised to
-              the year. Payback is the first whole year from which the balance
-              stays nonnegative. Doing nothing has zero incremental cost and
-              savings.
-            </p>
-            <p>
-              Enter amounts in one currency using consistent price and discount
-              assumptions. Switching units relabels values. This simplified
-              comparison omits financing, tax, replacement, residual value and
-              hourly pricing. Figures are illustrative.
-            </p>
-            <p>
-              <a href="solar-study.zip" download
-                >Download the Bauchi case, Python model and tests</a
+          <div id="scale-field">
+            <label for="scale">Average kWh / month</label>
+            <div class="field">
+              <input
+                type="number"
+                min="1"
+                max="20000"
+                step="any"
+                id="scale"
+                placeholder="Area average"
+              /><button
+                type="button"
+                id="unscale"
+                aria-label="Restore area usage"
+                title="Restore area usage"
               >
-            </p>
-          </details>
-        </div>
-      </div>
-      <section id="ledger" class="box gap">
-        <div class="row">
-          <h2>Year by year</h2>
-          <div class="actions">
-            <button id="toggle">Show cash flows</button
-            ><button id="csv" class="primary">Export both as CSV</button>
+                ↺
+              </button>
+            </div>
           </div>
+          <label for="current"
+            >Current plan
+            <select id="current">
+              <option value="tou">Time-of-Use</option>
+              <option value="tier">Tiered</option>
+              <option value="ulo">Ultra-Low Overnight</option>
+            </select>
+          </label>
+          <div class="uploadArea">
+            <span class="or">or</span
+            ><button id="import" class="primary">
+              <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" /></svg>Use my
+              meter data
+            </button>
+          </div>
+        </section>
+        <div role="alert" id="err" hidden></div>
+        <noscript>Enable JavaScript to calculate your rates locally.</noscript>
+        <div class="sourceLine">
+          <span id="source">Loading area profiles…</span
+          ><button id="auditBtn" class="text">Check data</button>
         </div>
-        <div id="flows" hidden>
-          <label class="sp">Option<select id="which"></select></label>
-          <div class="nowrap">
+        <div id="warning" hidden></div>
+        <section id="compare" class="mainGrid">
+          <article class="card summary">
+            <div class="flex">
+              <h2>Plan comparison</h2>
+              <div id="period" class="segments" role="group" aria-label="Cost period">
+                <button data-period="annual" aria-pressed="true">Total</button
+                ><button data-period="monthly" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <div aria-live="polite" aria-atomic="true" class="result">
+              <div class="tag" id="bestLabel">Lowest cost</div>
+              <div class="big" id="winner">—</div>
+              <p id="saving"></p>
+            </div>
+            <div id="ranks"></div>
+            <p class="fine" id="costBasis"></p>
+            <a href="#months" class="text">See monthly costs ↓</a>
+          </article>
+          <article class="card explore">
+            <div class="flex">
+              <h2>When you use power</h2>
+              <button id="reset" class="text">Reset changes</button>
+            </div>
+            <div class="chartHeader">
+              <div class="segments" id="days" role="group" aria-label="Chart day type">
+                <button data-day="0" aria-pressed="true">Weekdays</button
+                ><button data-day="24" aria-pressed="false">Weekends &amp; holidays</button>
+              </div>
+              <span id="daily"></span>
+            </div>
+            <div
+              class="chart"
+              id="chart"
+              role="group"
+              aria-label="Average electricity by hour. Use arrow keys to inspect hours."
+            ></div>
+            <div class="axis">
+              <span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span
+              ><span>12 am</span>
+            </div>
+            <div id="hourRead" class="hourRead"></div>
+            <div class="legend">
+              <span>Other hours</span><span>4–9 pm</span><span>11 pm–7 am</span>
+            </div>
+            <div class="rule"></div>
+            <div class="flex">
+              <label for="shift">Move evening use to 11 pm</label
+              ><output id="shiftLabel" for="shift"></output>
+            </div>
+            <input
+              id="shift"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-describedby="moveHint"
+            />
+            <p id="moveHint" class="fine"></p>
+            <div class="ev">
+              <div class="flex">
+                <label for="evOn"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="m3 12 3-7h12l3 7v7H3zm0 0h18M5 19v2m14-2v2M6 15h2m8 0h2" /></svg
+                  >Add EV charging</label
+                >
+                <input type="checkbox" id="evOn" role="switch" aria-label="Add EV charging" />
+              </div>
+              <div id="evTools" hidden>
+                <p class="fine">
+                  Add only charging that isn’t already in your readings. Use energy drawn at the
+                  wall, including losses.
+                </p>
+                <div class="flex">
+                  <label for="ev">Extra kWh per day</label><output id="evLabel" for="ev"></output>
+                </div>
+                <input type="range" id="ev" min="1" max="40" value="10" />
+                <div class="flex">
+                  <label for="delay">Charge overnight</label
+                  ><output id="delayLabel" for="delay"></output>
+                </div>
+                <input type="range" id="delay" min="0" max="100" step="5" value="100" />
+                <p class="fine" id="evHint"></p>
+                <div class="evNote">
+                  <p id="evThreshold"></p>
+                  <button class="text" id="tryEV">Test this schedule</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section class="switch card" aria-label="Overnight break-even point">
+          <div class="moon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path d="M28 7a17 17 0 1 0 12 23A16 16 0 0 1 28 7Z" fill="#ffde69" />
+              <path d="M38 6v12m-6-6h12M27 17v6m-3-3h6" stroke="#ffde69" stroke-width="2" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="flipHead">When would overnight pricing win?</h2>
+            <p id="flip"></p>
+            <small id="sensitivity"></small>
+          </div>
+          <button id="try" class="yellow">Try it</button>
+        </section>
+        <section class="card history" id="months">
+          <div class="flex">
+            <h2>Month by month</h2>
+            <button class="text" id="csv">Download CSV ↓</button>
+          </div>
+          <p class="fine" id="robust"></p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Monthly rate comparison">
             <table>
               <thead>
                 <tr>
-                  <th>Year</th>
+                  <th>Month</th>
                   <th>kWh</th>
-                  <th>Price</th>
-                  <th>Gross</th>
-                  <th>Capital</th>
-                  <th>Running cost</th>
-                  <th>Net</th>
-                  <th>Present value</th>
-                  <th>Balance (PV)</th>
+                  <th>Time-of-Use</th>
+                  <th>Tiered</th>
+                  <th>Ultra-Low Overnight</th>
+                  <th>Lowest</th>
                 </tr>
               </thead>
-              <tbody id="rows"></tbody>
+              <tbody id="monthly"></tbody>
+              <tfoot id="totals"></tfoot>
             </table>
           </div>
-        </div>
-      </section>
+          <p class="fine">
+            All amounts in Canadian dollars. The lowest cost in each row is highlighted. Totals use
+            unrounded figures.
+          </p>
+        </section>
+        <section class="card details" id="audit-section">
+          <details id="audit">
+            <summary>Data checks</summary>
+            <div id="checks"></div>
+          </details>
+        </section>
+        <section class="card details" id="method">
+          <details id="methodBody">
+            <summary>How it works &amp; rate sources</summary>
+            <div class="prose">
+              <h3>What the dollars cover</h3>
+              <p>
+                Wattwise prices electricity use for households on Ontario’s Regulated Price Plan in
+                the Eastern time zone. It replays usage at the
+                <a
+                  href="https://www.oeb.ca/rates-and-your-bill/electricity-rates"
+                  target="_blank"
+                  rel="noopener"
+                  >Ontario Energy Board rates effective November 1, 2026</a
+                >. This is a comparison at fixed prices. It excludes delivery, losses, regulatory
+                charges, rebates and tax. Your actual bill, billing dates and tier allowances may
+                differ. Confirm eligibility and pricing with your utility before changing plans.
+                Retail contracts and net metering are outside the calculation.
+              </p>
+              <div id="rateCard"></div>
+              <p>
+                Summer runs from May through October. Winter runs from November through April.
+                Weekends and
+                <a
+                  href="https://www.oeb.ca/consumer-information-and-protection/electricity-rates/holiday-schedule-time-use-and-ultra-low"
+                  target="_blank"
+                  rel="noopener"
+                  >observed holidays</a
+                >
+                use off-peak TOU all day and weekend ULO prices outside overnight hours. Each
+                complete calendar month gets its own tier allowance.
+              </p>
+              <h3>Area estimates</h3>
+              <p>
+                Enter the first three postal characters or pick a prefix from the list. The starting
+                example is M5V in Toronto. The
+                <a
+                  href="https://reports-public.ieso.ca/public/HourlyConsumptionByFSA/"
+                  target="_blank"
+                  rel="noopener"
+                  >IESO monthly reports</a
+                >
+                supply hourly totals and corresponding numbers of premises. The calculation divides
+                each hour’s consumption by its own count before grouping by month, day type and
+                hour. It covers 342 areas starting with K, L, M or N with complete residential TOU
+                records for October 2025 through September 2026. This excludes other customer
+                classes, unreported locations and incomplete areas.
+              </p>
+              <p>
+                Hourly data are treated as hour-ending in fixed Eastern Standard Time, following the
+                <a
+                  href="https://www.oeb.ca/oeb/_Documents/SMdeployment/SME_TOU_Mandate_Progress_Report_Feb2013.pdf#page=6"
+                  target="_blank"
+                  rel="noopener"
+                  >smart meter repository convention</a
+                >. The report itself specifies hour ending without naming a time zone. A February
+                2026 privacy-method change affects group counts. The area estimate represents a
+                composite profile. Setting your monthly average scales the whole profile
+                proportionally, keeping its seasonal pattern.
+              </p>
+              <h3>Meter imports and privacy</h3>
+              <p>
+                CSV and Green Button XML files are read here in memory. Nothing in the file goes to
+                a server or into browser storage. Only complete Toronto calendar months are priced.
+                The repeated hour in autumn counts twice and the skipped hour in spring is absent.
+                The date range for imports is 2024–2027. On a shared device, clear the file before
+                leaving and protect any reports you download.
+              </p>
+              <h3>What the sliders change</h3>
+              <p>
+                The evening slider moves the same fraction of each working day’s 4–9 pm consumption
+                to the hour starting at 11 pm that day. Total energy stays fixed. The break-even
+                calculation finds the first whole percentage where Ultra-Low Overnight beats both
+                alternatives before rounding. Moving everything is a mathematical upper bound. Only
+                move flexible loads that can run at that time.
+              </p>
+              <p>
+                EV charging adds a separate daily energy budget. The selected share is spread over
+                11 pm–7 am and the rest over 5–9 pm, across the available hours of each month and
+                day type. This estimates cost without modelling charger limits, battery state or
+                individual trips.
+                <a href="https://github.com/rhornedo/wattwise/blob/main/ANALYSIS.md"
+                  >See which plan won in 342 postal areas</a
+                >.
+              </p>
+            </div>
+          </details>
+        </section>
+        <footer>
+          <div>
+            Wattwise Ontario · Independent rate comparison ·
+            <a href="https://github.com/rhornedo/wattwise">Source code</a>
+          </div>
+          <small
+            >Area statistics calculated from IESO data. Copyright © 2004-2026 Independent
+            Electricity System Operator, all rights reserved. This information is subject to the
+            <a href="https://www.ieso.ca/terms-of-use">Terms of Use</a> set out in the IESO’s
+            website (www.ieso.ca).</small
+          >
+        </footer>
+      </div>
     </main>
-    <footer>
-      <a href="https://rhornedo.github.io/">Ricardo Hornedo</a>
-      <span>Runs in your browser · <a href="https://github.com/rhornedo/wattwise">Source on GitHub</a></span>
-    </footer>
-    <script src="tool.js"></script>
-    <script src="model.js"></script>
-    <script src="app.js"></script>
+    <dialog id="importModal" aria-labelledby="importTitle">
+      <div class="flex">
+        <h2 id="importTitle">Use my meter data</h2>
+        <button class="close" aria-label="Close import">×</button>
+      </div>
+      <p>
+        Download electricity usage from your utility, for example
+        <a href="https://www.torontohydro.com/for-home/green-button" target="_blank" rel="noopener"
+          >Toronto Hydro</a
+        >. Choose Green Button XML for one forward electricity meter, or use the CSV format below.
+      </p>
+      <div class="drop" id="drop">
+        <b>Drop an XML or CSV file here</b><span>Hourly, 30 or 15 minutes · Up to 24 MB</span
+        ><label class="primary" for="meter">Choose file</label
+        ><input id="meter" class="file" type="file" accept=".xml,.csv,text/csv,application/xml" />
+      </div>
+      <div id="fileStatus" role="alert"></div>
+      <p>
+        Files stay on your device. Only complete calendar months in Toronto time count. Extra days
+        at either end are fine.
+      </p>
+      <details>
+        <summary>CSV instructions &amp; sample</summary>
+        <p>
+          Use interval starts in ISO format with UTC or an explicit offset. Each row contains energy
+          in kWh, never cumulative meter values. Add a minutes column for 15 or 30 minute readings.
+          Use one header row.
+        </p>
+        <pre>start,kWh,minutes&#10;2026-01-01T00:00:00-05:00,0.62,60</pre>
+        <button id="template" class="text">Download sample month ↓</button>
+      </details>
+    </dialog>
+    <dialog id="exportModal" aria-labelledby="exportTitle">
+      <div class="flex">
+        <h2 id="exportTitle">Save a comparison</h2>
+        <button class="close" aria-label="Close export">×</button>
+      </div>
+      <p id="exportText"></p>
+      <button id="print" class="primary">Print or save PDF</button>
+      <button id="save" class="outline">Monthly costs CSV</button>
+      <button id="hours" class="outline">Calculation details CSV</button>
+      <p class="fine">
+        Calculation details include energy and unit rates by month, day type and hour, without
+        individual meter IDs. Reports can reveal usage patterns. Keep them private.
+      </p>
+    </dialog>
   </body>
 </html>

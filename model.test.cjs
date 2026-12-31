@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { demo, bauchi, run, csv } = require("./docs/model");
+const { demo, bauchi, run, csv } = require("./docs/investment/model");
 const scenario = () => structuredClone(demo);
 test("Bauchi discounted sensitivity and annual energy", () => {
   const { results, winners } = run(bauchi);
