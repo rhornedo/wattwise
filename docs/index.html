@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wattwise · Energy project comparison</title>
+    <meta name="author" content="Ricardo Hornedo" />
+    <link rel="canonical" href="https://rhornedo.github.io/wattwise/" />
+    <link rel="stylesheet" href="tool.css" />
+  </head>
+  <body style="--tone: #006c65">
+    <header>
+      <div class="bar">
+        <strong class="brand"
+          ><svg aria-hidden="true" width="36" height="36" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="8" fill="var(--tone)" />
+            <path d="M6 21 14 7h5l-8 14Zm9 0 6-10 3 5-3 5Z" fill="white" />
+            <circle cx="24" cy="23" r="3" fill="#ff7955" /></svg
+          >Wattwise</strong
+        ><span class="muted">Energy project comparison</span>
+      </div>
+    </header>
+    <main>
+      <style>
+        .chart {
+          display: block;
+          width: 100%;
+          margin: 12px 0;
+        }
+        .legend {
+          display: inline-block;
+          padding: 0 9px;
+          color: white;
+          border-radius: 4px;
+          background: #00786a;
+        }
+        .orange {
+          background: #c7441f;
+        }
+        td {
+          min-width: 84px;
+        }
+        .bigger {
+          font: 600 1.65rem Grotesk;
+          letter-spacing: -0.04em;
+        }
+        .metric {
+          font-size: 1rem;
+          font-weight: 500;
+        }
+        .pair .row {
+          flex-wrap: nowrap;
+        }
+        .pair input {
+          padding-inline: 9px;
+        }
+        .flexend {
+          align-self: end;
+        }
+        #verdict {
+          font-size: clamp(1.8rem, 3vw, 3rem);
+        }
+        .row > * {
+          overflow-wrap: anywhere;
+        }
+      </style>
+      <section class="intro">
+        <h1>Which project pays off?</h1>
+        <p>
+          Compare the value of two ways to cut an electricity bill. Try
+          different prices and installation costs to see when the better choice
+          changes.
+        </p>
+      </section>
+      <div class="row">
+        <div class="actions">
+          <button id="demo">Building retrofit</button
+          ><button id="bauchi">Solar cooling in Bauchi</button>
+        </div>
+        <div class="actions">
+          <button id="load">Open scenario</button
+          ><input id="file" hidden type="file" accept=".json" /><button
+            id="download"
+          >
+            Save scenario
+          </button>
+        </div>
+      </div>
+      <p id="example" class="muted sp"></p>
+      <div class="cols gap">
+        <div class="box">
+          <h2>Shared assumptions</h2>
+          <div class="fields" id="common">
+            <label>Currency<select id="currency"></select></label>
+          </div>
+          <hr />
+          <div class="pair" id="options"></div>
+        </div>
+        <div>
+          <div id="error" class="warn" role="alert" hidden></div>
+          <div id="results">
+            <div class="box ink" aria-live="polite">
+              <p class="mini">Highest net present value</p>
+              <h2 id="verdict" class="large sp"></h2>
+              <p class="sp" id="difference"></p>
+            </div>
+            <div class="box">
+              <h2>Discounted cash flow</h2>
+              <p class="muted sp" id="subtitle"></p>
+              <svg
+                viewBox="0 0 430 228"
+                class="chart"
+                id="chart"
+                role="img"
+                aria-label="Cumulative discounted cash flows, by year"
+              ></svg>
+              <div class="pair" id="summary"></div>
+            </div>
+            <div class="box">
+              <h3>Where does it break even?</h3>
+              <p class="muted sp">
+                The first-year electricity price needed for each project to
+                cover all its costs over the study period.
+              </p>
+              <div id="threshold" class="sp"></div>
+            </div>
+          </div>
+          <details>
+            <summary>How the comparison works</summary>
+            <p>
+              Capital is paid now. Delay is the number of whole years before
+              operations begin. The first operating year receives the full
+              savings. After that, avoided kWh decline at the chosen annual
+              rate. Operating costs are flat after startup. Prices change every
+              year after year one, including during delays.
+            </p>
+            <p>
+              Each year-end cash flow is avoided kWh × price minus operating
+              cost. Discounted values divide that amount by (1 + rate) raised to
+              the year. Payback is the first whole year from which the balance
+              stays nonnegative. Doing nothing has zero incremental cost and
+              savings.
+            </p>
+            <p>
+              Enter amounts in one currency using consistent price and discount
+              assumptions. Switching units relabels values. This simplified
+              comparison omits financing, tax, replacement, residual value and
+              hourly pricing. Figures are illustrative.
+            </p>
+            <p>
+              <a href="solar-study.zip" download
+                >Download the Bauchi case, Python model and tests</a
+              >
+            </p>
+          </details>
+        </div>
+      </div>
+      <section id="ledger" class="box gap">
+        <div class="row">
+          <h2>Year by year</h2>
+          <div class="actions">
+            <button id="toggle">Show cash flows</button
+            ><button id="csv" class="primary">Export both as CSV</button>
+          </div>
+        </div>
+        <div id="flows" hidden>
+          <label class="sp">Option<select id="which"></select></label>
+          <div class="nowrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>kWh</th>
+                  <th>Price</th>
+                  <th>Gross</th>
+                  <th>Capital</th>
+                  <th>Running cost</th>
+                  <th>Net</th>
+                  <th>Present value</th>
+                  <th>Balance (PV)</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="https://rhornedo.github.io/">Ricardo Hornedo</a>
+      <span>Runs in your browser · <a href="https://github.com/rhornedo/wattwise">Source on GitHub</a></span>
+    </footer>
+    <script src="tool.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
